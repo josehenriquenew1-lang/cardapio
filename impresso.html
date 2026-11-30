@@ -141,8 +141,8 @@ textarea.t{resize:vertical;min-height:38px}
 .moldura{height:100%;border:.55mm solid var(--laranja);outline:.25mm solid rgba(207,113,50,.45);outline-offset:1.3mm;padding:calc(3.5mm + 2.5mm*var(--sp,1)) 5mm calc(3mm + 2mm*var(--sp,1));position:relative;overflow:hidden}
 .conteudo{height:100%;overflow:hidden}
 .sec-cab{text-align:center;color:var(--laranja);margin:0 0 calc(3.2mm*var(--fs)*var(--sp,1))}
-.sec-cab .sic{height:calc(9mm*var(--fs)*(.45 + .55*var(--sp,1)));display:block;margin:0 auto calc(1.2mm*var(--fs)*var(--sp,1))}
-.sec-cab h2{font:800 calc(19pt*var(--fs))/1.05 "Playfair Display",serif;color:var(--creme);margin:0;letter-spacing:.02em}
+.sec-cab .sic{height:calc(9mm*var(--fs)*var(--fh,1)*(.45 + .55*var(--sp,1)));display:block;margin:0 auto calc(1.2mm*var(--fs)*var(--sp,1))}
+.sec-cab h2{font:800 calc(19pt*var(--fs)*var(--fh,1))/1.05 "Playfair Display",serif;color:var(--creme);margin:0;letter-spacing:.02em}
 .sec-cab h2 small{font:500 calc(9pt*var(--fs)) Oswald;color:var(--laranja);letter-spacing:.12em;text-transform:uppercase;margin-left:1.5mm}
 .orn{display:flex;align-items:center;justify-content:center;gap:2.2mm;margin-top:calc(1.6mm*var(--fs)*var(--sp,1));color:var(--laranja)}
 .orn i{width:17mm;height:.25mm;background:var(--laranja)}
@@ -160,18 +160,21 @@ textarea.t{resize:vertical;min-height:38px}
 .it .pv small{font:500 calc(6.5pt*var(--fs)) Inter;color:var(--laranja);margin-right:.5mm}
 .it .pv em{display:block;font:500 calc(5.5pt*var(--fs)) Inter;color:var(--cremeSuave);font-style:normal;letter-spacing:.08em;text-transform:uppercase;margin-top:.6mm}
 .it .pv.vazio{color:#e05a4f}
-.it .d{font:400 calc(7.4pt*var(--fs))/1.4 Inter,sans-serif;color:var(--cremeSuave);margin:calc(.6mm*var(--fs)) 0 0}
-.it .o{font:600 calc(6.6pt*var(--fs)) Inter;color:var(--laranja);letter-spacing:.06em;text-transform:uppercase;margin-top:calc(.6mm*var(--fs))}
+.it .d .o{display:inline;margin:0 0 0 1.5mm;white-space:nowrap}
+.it .d{font:400 calc(7.4pt*var(--fs)*var(--fd,1))/1.35 Inter,sans-serif;color:var(--cremeSuave);margin:calc(.6mm*var(--fs)) 0 0}
+.it .o{font:600 calc(6.6pt*var(--fs)*var(--fo,1)) Inter;color:var(--laranja);letter-spacing:.06em;text-transform:uppercase;margin-top:calc(.6mm*var(--fs))}
 .quadro{border:.35mm solid var(--laranja);padding:calc(3mm*var(--fs)*var(--sp,1)) 3.5mm;margin:0 0 calc(5mm*var(--fs)*var(--sp,1));position:relative}
-.quadro h3{font:500 calc(10pt*var(--fs)) Oswald;letter-spacing:.12em;text-transform:uppercase;color:var(--creme);text-align:center;margin:0 0 calc(2mm*var(--fs))}
+.quadro h3{font:500 calc(10pt*var(--fs)*var(--fh,1)) Oswald;letter-spacing:.12em;text-transform:uppercase;color:var(--creme);text-align:center;margin:0 0 calc(2mm*var(--fs))}
 .quadro .g{display:grid;grid-template-columns:1fr 1fr;gap:calc(1.4mm*var(--fs)) 5mm}
 .quadro .g div{display:flex;justify-content:space-between;gap:2mm;font:500 calc(8.5pt*var(--fs)) Oswald;letter-spacing:.05em;text-transform:uppercase;color:var(--laranja2)}
-.quadro .g b{font:700 calc(9pt*var(--fs)) "Playfair Display";color:var(--creme)}
+.quadro .g b{font:700 calc(9pt*var(--fs)*var(--fp,1)) "Playfair Display";color:var(--creme);white-space:nowrap}
+.quadro .g b small{font:500 .62em Inter;color:var(--laranja);margin-right:.6mm}
+.quadro .g span{font-size:calc(8.5pt*var(--fs)*var(--fn,1)*.9)}
 .listas{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:calc(2mm*var(--fs))}
-.listas h4{font:500 calc(10.5pt*var(--fs)) Oswald;letter-spacing:.06em;text-transform:uppercase;color:var(--laranja2);margin:0 0 1mm}
-.listas p{font:400 calc(7.6pt*var(--fs))/1.55 Inter;color:var(--cremeSuave);margin:0}
+.listas h4{font:500 calc(10.5pt*var(--fs)*var(--fn,1)) Oswald;letter-spacing:.06em;text-transform:uppercase;color:var(--laranja2);margin:0 0 1mm}
+.listas p{font:400 calc(7.6pt*var(--fs)*var(--fd,1))/1.45 Inter;color:var(--cremeSuave);margin:0}
 .listas-preco{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;border-top:.2mm solid rgba(207,113,50,.25);padding-top:calc(1.8mm*var(--fs)*var(--sp,1));margin-bottom:calc(5mm*var(--fs)*var(--sp,1))}
-.listas-preco>span:first-child{font:500 calc(7pt*var(--fs)) Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--cremeSuave)}
+.listas-preco>span:first-child{font:500 calc(7pt*var(--fs)*var(--fo,1)) Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--cremeSuave)}
 /* layout 2 colunas */
 .folha.duas{display:flex;flex-direction:column;padding:3.5mm 3mm 3mm}
 .faixa{position:relative;display:flex;align-items:center;gap:5mm;height:calc(20mm*var(--k,1));padding:0 4mm 2.2mm;margin:0 2mm 1mm;border-bottom:.35mm solid var(--laranja)}
@@ -189,7 +192,7 @@ textarea.t{resize:vertical;min-height:38px}
 .cols{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr}
 .cols .painel{padding:2.2mm;height:100%;min-height:0}
 /* 2 colunas: nome | descrição | preço na mesma linha */
-.folha.duas .it{display:grid;grid-template-columns:31% 1fr auto;column-gap:4mm;align-items:baseline}
+.folha.duas .it{display:grid;grid-template-columns:min(calc(var(--nwem,8)*11.5pt*var(--fs)*var(--fn,1) + 1mm),36%) 1fr auto;column-gap:4mm;align-items:baseline}
 .folha.duas .it .r{display:contents}
 .folha.duas .it .n{grid-column:1;grid-row:1}
 .folha.duas .it .p{grid-column:3;grid-row:1}
@@ -297,7 +300,8 @@ textarea.t{resize:vertical;min-height:38px}
       <div class="barra-prev">
         <label class="chk"><input type="checkbox" id="autoAjuste"> Ajustar texto para caber em frente e verso</label>
         <span>Texto</span><input type="range" id="escalaTexto" min="40" max="130" step="1"><b id="escalaVal"></b>
-        <span title="Deixa os nomes dos lanches e os preços maiores que o resto do texto">Nomes</span><input type="range" id="escalaNome" min="80" max="170" step="5"><b id="nomeVal"></b>
+        <span title="Deixa os nomes dos lanches e os preços maiores que o resto do texto">Nomes</span><input type="range" id="escalaNome" min="80" max="200" step="5"><b id="nomeVal"></b>
+        <span title="Tamanho das descrições em relação ao resto">Descrições</span><input type="range" id="escalaDesc" min="80" max="220" step="5"><b id="descVal"></b>
         <span>Formato</span>
         <select id="layout" class="t"><option value="duas">2 colunas por página</option><option value="folder">Folder 3 dobras</option></select>
         <select id="formato" class="t"><option value="a4">A4</option><option value="a3">A3</option></select>
@@ -2949,12 +2953,19 @@ function renderTudo(){ if(modo==="impresso") renderArte(); else if(modo==="socia
 function htmlSelo(i){ return i.selo&&SELOS[i.selo]?`<span class="selo ${i.selo}">${SELOS[i.selo]}</span>`:""; }
 function htmlIt(i,ult){
   const pv=i.precos.map(p=>`<span class="pv${p.valor==null?" vazio":""}"><small>R$</small>${precoArte(p.valor)}${p.rotulo?`<em>${esc(p.rotulo)}</em>`:""}</span>`).join("");
-  return `<div class="it${ult?" ult":""}"><div class="r"><span class="n">${esc(i.nome)||"&nbsp;"}${htmlSelo(i)}</span><span class="p">${pv}</span></div>${i.desc?`<p class="d">${esc(i.desc)}</p>`:""}${i.obs?`<div class="o">${esc(i.obs)}</div>`:""}</div>`;
+  return `<div class="it${ult?" ult":""}"><div class="r"><span class="n">${esc(i.nome)||"&nbsp;"}${htmlSelo(i)}</span><span class="p">${pv}</span></div>${i.desc?`<p class="d">${esc(i.desc)}${i.obs?` <span class="o">${esc(i.obs)}</span>`:""}</p>`:(i.obs?`<div class="o">${esc(i.obs)}</div>`:"")}</div>`;
 }
-function htmlQuadro(sec){ return `<div class="quadro"><h3>${esc(sec.titulo)}</h3><div class="g">${visiveis(sec).map(i=>`<div><span>${esc(i.nome)}</span><b>${precoArte(i.precos[0].valor)}</b></div>`).join("")}</div></div>`; }
+function htmlQuadro(sec){ return `<div class="quadro"><h3>${esc(sec.titulo)}</h3><div class="g">${visiveis(sec).map(i=>{ const v=i.precos[0].valor; return `<div><span>${esc(i.nome)}</span><b>${v==null?"—":`<small>R$</small>${v.toFixed(2).replace(".",",")}`}</b></div>`; }).join("")}</div></div>`; }
 function htmlListas(sec){ return `<div class="listas">${sec.listas.map(l=>`<div><h4>${esc(l.titulo)}</h4><p>${l.opcoes.map(esc).join("<br>")}</p></div>`).join("")}</div>
   <div class="listas-preco"><span>${esc(sec.nota)}</span><span class="it" style="border:0;margin:0;padding:0"><span class="pv"><small>R$</small>${precoArte(sec.preco)}</span></span></div>`; }
 
+let _cvMed=null;
+function larguraNomes(vis){ // largura do maior nome, em "em" da fonte do nome (Oswald, maiúsculas, espaçamento .05em)
+  if(!_cvMed) _cvMed=document.createElement("canvas").getContext("2d");
+  _cvMed.font="500 100px Oswald, sans-serif";
+  const ws=vis.map(i=>{ const s=String(i.nome||"").toUpperCase(); return _cvMed.measureText(s).width/100+s.length*.05+(i.selo?2.2:0); }).sort((a,b)=>a-b);
+  return (ws.length?ws[ws.length-1]:6).toFixed(2);
+}
 function blocosDaSecao(sec){
   const blocos=[];
   const vis=visiveis(sec);
@@ -2963,7 +2974,8 @@ function blocosDaSecao(sec){
   const cab=(cont)=>`<div class="sec-cab${cont?" cont-sec":""}">${cont?"":svgIcone(sec.icone)}<h2>${esc(sec.titulo)}${sec.subtitulo?`<small>${esc(sec.subtitulo)}</small>`:""}${cont?` <small>(cont.)</small>`:""}</h2>${cont?"":ORN}</div>`;
   blocos.push({tipo:"cab",html:cab(false),cabCont:cab(true),novo:sec.novoPainel});
   if(sec.tipo==="listas"){ blocos.push({tipo:"it",html:htmlListas(sec)}); return blocos; }
-  vis.forEach((i,k)=>blocos.push({tipo:"it",html:htmlIt(i,k===vis.length-1)}));
+  const nw=larguraNomes(vis);
+  vis.forEach((i,k)=>blocos.push({tipo:"it",html:htmlIt(i,k===vis.length-1).replace('<div class="it','<div style="--nwem:'+nw+'" class="it')}));
   return blocos;
 }
 
@@ -3020,7 +3032,8 @@ function renderArte(){
       return c1.concat(c2);
     }):S.secoes.flatMap(blocosDaSecao);
   const montar=duas?montarDuas:montarFolder;
-  const fn=nomesPct()/100; folhasEl.style.setProperty("--fn",fn); folhasEl.style.setProperty("--fp",1+(fn-1)*.7);
+  const fn=nomesPct()/100, fd=descPct()/100; folhasEl.style.setProperty("--fn",fn); folhasEl.style.setProperty("--fp",1+(fn-1)*.7);
+  folhasEl.style.setProperty("--fd",fd); folhasEl.style.setProperty("--fh",1+(fn-1)*.75); folhasEl.style.setProperty("--fo",Math.min(fd,1+(fd-1)*.6));
   let pct=S.estilo.escala||100;
   if(S.estilo.auto!==false){
     let lo=40, hi=115, melhor=null;
@@ -3030,7 +3043,7 @@ function renderArte(){
   const extras=montar(blocos,pct/100*F.k,S.estilo.auto!==false?espac(pct):1);
   ultimoPct=pct;
   escEl.value=pct; escVal.textContent=pct+"%"; escEl.disabled=S.estilo.auto!==false;
-  const ptDesc=Math.round(7.4*pct/100*F.k*10)/10, ptNome=Math.round(11.5*pct/100*F.k*fn*10)/10;
+  const ptDesc=Math.round(7.4*pct/100*F.k*fd*10)/10, ptNome=Math.round(11.5*pct/100*F.k*fn*10)/10;
   let msg="";
   if(extras) msg=`<div class="aviso ruim"><b>O conteúdo não cabe em frente e verso.</b> ${S.estilo.auto!==false?"Mesmo com o texto no menor tamanho, sobrou conteúdo.":"Diminua o tamanho do texto ou ligue o ajuste automático."} As folhas marcadas em vermelho <b>não saem na impressão</b>. Oculte itens (👁) ou encurte descrições.</div>`;
   else if(ptDesc<6) msg=`<div class="aviso">Tudo coube, mas as descrições ficaram com <b>${ptDesc.toFixed(1).replace(".",",")} pt</b> e os nomes com ${ptNome.toFixed(1).replace(".",",")} pt. O mínimo recomendado para leitura é 6 pt.${S.estilo.formato==="a4"?" <b>Sugestão:</b> use o formato A3, ou encurte as descrições mais longas.":" Encurte as descrições mais longas ou oculte itens pouco pedidos."}</div>`;
@@ -3134,18 +3147,22 @@ zoomEl.onchange=()=>{try{localStorage.setItem(CHAVE+"_zoom",zoomEl.value)}catch(
 function sincronizarControles(){
   fmtEl.value=S.estilo.formato||"a3"; layEl.value=S.estilo.layout||"duas"; autoEl.checked=S.estilo.auto!==false; grafEl.checked=!!S.estilo.grafica;
   escEl.value=S.estilo.escala; escVal.textContent=S.estilo.escala+"%";
-  nomEl.value=nomesPct(); nomVal.textContent=nomesPct()+"%";
+  mostrarTamanhos();
   document.getElementById("socFormato").value=S.estilo.socFormato||"post";
 }
-fmtEl.onchange=()=>{S.estilo.formato=fmtEl.value; nomEl.value=nomesPct(); nomVal.textContent=nomesPct()+"%"; mudou();};
+fmtEl.onchange=()=>{S.estilo.formato=fmtEl.value; mostrarTamanhos(); mudou();};
 layEl.onchange=()=>{S.estilo.layout=layEl.value; renderEditor(); mudou();};
 autoEl.onchange=()=>{S.estilo.auto=autoEl.checked; mudou();};
 grafEl.onchange=()=>{S.estilo.grafica=grafEl.checked; mudou();};
 escEl.oninput=()=>{S.estilo.escala=+escEl.value; escVal.textContent=escEl.value+"%"; mudou();};
 const nomEl=document.getElementById("escalaNome"), nomVal=document.getElementById("nomeVal");
-const NOMES_PADRAO={a3:140,a4:100};
-function nomesPct(){ const f=S.estilo.formato||"a3"; const n=S.estilo.nomes||{}; return n[f]??NOMES_PADRAO[f]??100; }
-nomEl.oninput=()=>{ const f=S.estilo.formato||"a3"; S.estilo.nomes=Object.assign({},S.estilo.nomes,{[f]:+nomEl.value}); nomVal.textContent=nomEl.value+"%"; mudou(); };
+const NOMES_PADRAO={a3:180,a4:100}, DESC_PADRAO={a3:200,a4:100};
+function nomesPct(){ const f=S.estilo.formato||"a3"; const n=S.estilo.nomes2||{}; return n[f]??NOMES_PADRAO[f]??100; }
+function descPct(){ const f=S.estilo.formato||"a3"; const n=S.estilo.descs||{}; return n[f]??DESC_PADRAO[f]??100; }
+const desEl=document.getElementById("escalaDesc"), desVal=document.getElementById("descVal");
+function mostrarTamanhos(){ nomEl.value=nomesPct(); nomVal.textContent=nomesPct()+"%"; desEl.value=descPct(); desVal.textContent=descPct()+"%"; }
+desEl.oninput=()=>{ const f=S.estilo.formato||"a3"; S.estilo.descs=Object.assign({},S.estilo.descs,{[f]:+desEl.value}); desVal.textContent=desEl.value+"%"; mudou(); };
+nomEl.oninput=()=>{ const f=S.estilo.formato||"a3"; S.estilo.nomes2=Object.assign({},S.estilo.nomes2,{[f]:+nomEl.value}); nomVal.textContent=nomEl.value+"%"; mudou(); };
 
 /* ---------- Instagram e TV ---------- */
 const SOC={post:{w:1080,h:1350,nome:"post"},stories:{w:1080,h:1920,nome:"stories"},tv:{w:1920,h:1080,nome:"tv"}};
@@ -3285,6 +3302,7 @@ async function iniciarImpresso(){
   try{ S=normalizar(await buscarDoPainel()); S.estilo.layout=S.estilo.layout||"duas"; }
   catch(e){ document.getElementById("avisoPrev").innerHTML=`<div class="aviso ruim">Não foi possível buscar os dados do painel. Verifique a internet e toque em 🔄 Atualizar dados.</div>`; return; }
   sincronizarControles();
+  try{ await Promise.all(["500 20px Oswald","400 20px Inter","700 20px \"Playfair Display\""].map(f=>document.fonts.load(f))); }catch(e){}
   await (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve());
   renderTudo();
 }
