@@ -266,6 +266,22 @@ textarea.t{resize:vertical;min-height:38px}
   .wrap.sobra{display:none!important}
 }
 .app{grid-template-columns:1fr!important}
+.org{max-width:1180px;margin:0 auto 14px;background:#fff;border:1px solid var(--ui-borda);border-radius:14px;padding:12px 14px}
+.org .org-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.org .org-top b{font-size:15px}
+.org .org-st{font-size:12px;border-radius:20px;padding:3px 10px;background:#f3efe9;color:#5b4e44}
+.org .org-st.ok{background:#e3f4ea;color:#1E7B4A}.org .org-st.ruim{background:#fde8e6;color:#b3261e}
+.org-quadro{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:900px){.org-quadro{grid-template-columns:1fr 1fr}}
+.org-col{background:#f7f3ee;border-radius:10px;padding:8px;min-height:90px}
+.org-col h4{margin:0 0 2px;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:#5b4e44}
+.org-barra{height:6px;border-radius:4px;background:#e6ddd2;margin:4px 0 8px;overflow:hidden}.org-barra i{display:block;height:100%;background:#CF7132}
+.org-barra.cheia i{background:#b3261e}
+.org-sec{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--ui-borda);border-radius:8px;padding:5px 6px;margin-bottom:6px;font-size:13px}
+.org-sec span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.org-sec button{border:1px solid var(--ui-borda);background:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:12px;padding:0;flex:none}
+.org-sec button:disabled{opacity:.3;cursor:default}
+.org-dica{font-size:12px;color:var(--ui-sub);margin:8px 0 0;line-height:1.45}
 .editor{display:none!important}
 #modoDigital{display:none!important}
 </style>
@@ -305,10 +321,12 @@ textarea.t{resize:vertical;min-height:38px}
         <span>Formato</span>
         <select id="layout" class="t"><option value="duas">2 colunas por página</option><option value="folder">Folder 3 dobras</option></select>
         <select id="formato" class="t"><option value="a4">A4</option><option value="a3">A3</option></select>
+        <button class="btn" id="bOrg" type="button">🧩 Organizar seções</button>
         <label class="chk" title="Adiciona 3 mm de sangria e marcas de corte e dobra para a gráfica"><input type="checkbox" id="grafica"> PDF para gráfica (sangria e marcas)</label>
         <span style="flex:1"></span>
         <span>Zoom</span><input type="range" id="zoom" min="30" max="100" step="1" value="55">
       </div>
+      <div id="orgArea" class="org" hidden></div>
       <div id="avisoPrev"></div>
       <div class="escala" id="escala"><div class="folhas" id="folhas"></div></div>
     </section>
@@ -2955,7 +2973,7 @@ function htmlIt(i,ult){
   const pv=i.precos.map(p=>`<span class="pv${p.valor==null?" vazio":""}"><small>R$</small>${precoArte(p.valor)}${p.rotulo?`<em>${esc(p.rotulo)}</em>`:""}</span>`).join("");
   return `<div class="it${ult?" ult":""}"><div class="r"><span class="n">${esc(i.nome)||"&nbsp;"}${htmlSelo(i)}</span><span class="p">${pv}</span></div>${i.desc?`<p class="d">${esc(i.desc)}${i.obs?` <span class="o">${esc(i.obs)}</span>`:""}</p>`:(i.obs?`<div class="o">${esc(i.obs)}</div>`:"")}</div>`;
 }
-function htmlQuadro(sec){ return `<div class="quadro"><h3>${esc(sec.titulo)}</h3><div class="g">${visiveis(sec).map(i=>{ const v=i.precos[0].valor; return `<div><span>${esc(i.nome)}</span><b>${v==null?"—":`<small>R$</small>${v.toFixed(2).replace(".",",")}`}</b></div>`; }).join("")}</div></div>`; }
+function htmlQuadro(sec){ return `<div class="quadro"><h3>${esc(sec.titulo)}</h3><div class="g">${visiveis(sec).map(i=>{ const v=i.precos[0].valor; return `<div><span>${esc(i.nome)}</span><b>${v==null?"—":`<small>R$</small>${precoArte(v)}`}</b></div>`; }).join("")}</div></div>`; }
 function htmlListas(sec){ return `<div class="listas">${sec.listas.map(l=>`<div><h4>${esc(l.titulo)}</h4><p>${l.opcoes.map(esc).join("<br>")}</p></div>`).join("")}</div>
   <div class="listas-preco"><span>${esc(sec.nota)}</span><span class="it" style="border:0;margin:0;padding:0"><span class="pv"><small>R$</small>${precoArte(sec.preco)}</span></span></div>`; }
 
@@ -3049,7 +3067,7 @@ function renderArte(){
   else if(ptDesc<6) msg=`<div class="aviso">Tudo coube, mas as descrições ficaram com <b>${ptDesc.toFixed(1).replace(".",",")} pt</b> e os nomes com ${ptNome.toFixed(1).replace(".",",")} pt. O mínimo recomendado para leitura é 6 pt.${S.estilo.formato==="a4"?" <b>Sugestão:</b> use o formato A3, ou encurte as descrições mais longas.":" Encurte as descrições mais longas ou oculte itens pouco pedidos."}</div>`;
   else msg=`<div class="aviso ok">Tudo cabe em frente e verso no ${F.nome}. Descrições com ${ptDesc.toFixed(1).replace(".",",")} pt e nomes com ${ptNome.toFixed(1).replace(".",",")} pt, boa leitura.${graf?" PDF para gráfica: folha "+(F.w+2*M)+"×"+(F.h+2*M)+" mm com 3 mm de sangria e marcas de corte e dobra.":""}</div>`;
   document.getElementById("avisoPrev").innerHTML=`<div style="max-width:1180px;margin:0 auto">${msg}</div>`;
-  aplicarZoom();
+  aplicarZoom(); medirColunas(); renderOrg();
 }
 
 function montarFolder(blocos,fs,sp=1){
@@ -3283,6 +3301,66 @@ document.getElementById("bImprimir").onclick=()=>{
 };
 
 /* ---------- dados do painel (Supabase) ---------- */
+/* ---------- organizar seções (2 colunas por página) ---------- */
+const orgEl=document.getElementById("orgArea"); let orgStatus={t:"",c:""}, orgFill=[];
+document.getElementById("bOrg").onclick=()=>{ orgEl.hidden=!orgEl.hidden; try{localStorage.setItem(CHAVE+"_org",orgEl.hidden?"":"1")}catch(e){} renderOrg(); };
+try{ if(localStorage.getItem(CHAVE+"_org")) orgEl.hidden=false; }catch(e){}
+const COLS=[[1,1],[1,2],[2,1],[2,2]];
+const colDe=s=>Math.max(0,Math.min(3,(s.pagina-1)*2+(s.coluna-1)));
+function medirColunas(){
+  orgFill=[];
+  if((S.estilo.layout||"duas")!=="duas") return;
+  const folhas=[...folhasEl.querySelectorAll(".wrap:not(.sobra) .folha")];
+  folhas.slice(0,2).forEach(f=>f.querySelectorAll(".conteudo").forEach(c=>{ const k=[...c.children].pop(); const r=c.getBoundingClientRect();
+    orgFill.push(k&&r.height?Math.round((k.getBoundingClientRect().bottom-r.top)/r.height*100):0); }));
+}
+function renderOrg(){
+  if(orgEl.hidden) return;
+  if((S.estilo.layout||"duas")!=="duas"){ orgEl.innerHTML=`<div class="org-top"><b>🧩 Organizar seções</b></div><p class="org-dica">Disponível no formato <b>2 colunas por página</b>. No folder, as seções seguem a ordem do painel.</p>`; return; }
+  const grupos=COLS.map(()=>[]); S.secoes.forEach(s=>grupos[colDe(s)].push(s));
+  orgEl.innerHTML=`<div class="org-top"><b>🧩 Organizar seções</b><span class="org-st ${orgStatus.c}">${orgStatus.t||"Mude as seções de lugar e veja na hora como fica"}</span></div>
+    <div class="org-quadro">${grupos.map((g,ci)=>{ const f=orgFill[ci]; return `<div class="org-col"><h4>Página ${COLS[ci][0]} · coluna ${COLS[ci][1]}</h4>
+      ${f!=null?`<div class="org-barra${f>=97?" cheia":""}" title="${f}% cheia"><i style="width:${Math.min(100,f)}%"></i></div>`:""}
+      ${g.map((s,k)=>`<div class="org-sec"><span title="${esc(s.titulo)}">${esc(s.titulo)}</span>
+        <button data-o="cima" data-id="${s.id}" ${k===0?"disabled":""} title="Subir">▲</button><button data-o="baixo" data-id="${s.id}" ${k===g.length-1?"disabled":""} title="Descer">▼</button>
+        <button data-o="esq" data-id="${s.id}" ${ci===0?"disabled":""} title="Coluna anterior">◀</button><button data-o="dir" data-id="${s.id}" ${ci===3?"disabled":""} title="Próxima coluna">▶</button></div>`).join("")||`<p class="org-dica">Vazia</p>`}</div>`; }).join("")}</div>
+    <p class="org-dica">◀ ▶ passam a seção para a coluna ao lado (a coluna 2 da página 1 continua na coluna 1 da página 2). ▲ ▼ mudam a ordem. A barrinha mostra quanto cada coluna está cheia: deixe as colunas parecidas para o texto ficar maior. A ordem também vale para o cardápio online.</p>`;
+}
+orgEl.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-o]"); if(!b) return;
+  const s=S.secoes.find(x=>String(x.id)===b.dataset.id); if(!s) return;
+  const ci=colDe(s), o=b.dataset.o;
+  const mesma=S.secoes.filter(x=>colDe(x)===ci), k=mesma.indexOf(s);
+  let lista=COLS.map((_,c)=>S.secoes.filter(x=>colDe(x)===c));
+  if(o==="cima"&&k>0){ [lista[ci][k-1],lista[ci][k]]=[lista[ci][k],lista[ci][k-1]]; }
+  if(o==="baixo"&&k<mesma.length-1){ [lista[ci][k+1],lista[ci][k]]=[lista[ci][k],lista[ci][k+1]]; }
+  if(o==="esq"&&ci>0){ lista[ci].splice(k,1); lista[ci-1].push(s); [s.pagina,s.coluna]=COLS[ci-1]; }
+  if(o==="dir"&&ci<3){ lista[ci].splice(k,1); lista[ci+1].unshift(s); [s.pagina,s.coluna]=COLS[ci+1]; }
+  S.secoes=lista.flat();
+  mudou(); salvarOrganizacao();
+});
+function sessaoAdmin(){
+  try{ const ref=new URL(SUPABASE_URL).hostname.split(".")[0]; const raw=localStorage.getItem(`sb-${ref}-auth-token`); if(!raw) return null;
+    const s=JSON.parse(raw); const ss=s.currentSession||s; if(!ss.access_token) return null;
+    if(ss.expires_at&&ss.expires_at*1000<Date.now()+30000) return {expirado:true}; return ss; }catch(e){ return null; }
+}
+let tSalvarOrg=null;
+function salvarOrganizacao(){
+  clearTimeout(tSalvarOrg);
+  tSalvarOrg=setTimeout(async()=>{
+    const ss=sessaoAdmin();
+    if(!ss||ss.expirado){ orgStatus={t:ss?"⚠️ Não salvou: abra o Painel neste navegador (renova o login), volte e mexa de novo":"⚠️ Só aparece aqui. Para salvar, entre no Painel neste navegador e volte",c:"ruim"}; renderOrg(); return; }
+    orgStatus={t:"Salvando…",c:""}; renderOrg();
+    try{
+      const h={apikey:SUPABASE_KEY,Authorization:"Bearer "+ss.access_token,"Content-Type":"application/json",Prefer:"return=minimal"};
+      const rs=await Promise.all(S.secoes.map((s,i)=>fetch(`${SUPABASE_URL}/rest/v1/secoes?id=eq.${encodeURIComponent(s.id)}`,{method:"PATCH",headers:h,body:JSON.stringify({pagina:s.pagina,coluna:s.coluna,ordem:i})})));
+      if(rs.some(r=>!r.ok)) throw new Error("HTTP "+rs.find(r=>!r.ok).status);
+      orgStatus={t:"✓ Salvo no painel",c:"ok"};
+    }catch(e){ orgStatus={t:"⚠️ Não salvou ("+e.message+"). Entre no Painel e tente de novo",c:"ruim"}; }
+    renderOrg();
+  },700);
+}
+
 async function buscarDoPainel(){
   const h={apikey:SUPABASE_KEY,Accept:"application/json"};
   const get=c=>fetch(`${SUPABASE_URL}/rest/v1/${c}`,{headers:h}).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); });
