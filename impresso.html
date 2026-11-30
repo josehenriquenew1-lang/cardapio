@@ -151,12 +151,12 @@ textarea.t{resize:vertical;min-height:38px}
 .it{padding:0 0 calc(2.1mm*var(--fs)*var(--sp,1));margin:0 0 calc(2.1mm*var(--fs)*var(--sp,1));border-bottom:.2mm solid rgba(207,113,50,.2)}
 .it.ult{border-bottom:0;margin-bottom:calc(5mm*var(--fs)*var(--sp,1))}
 .it .r{display:flex;justify-content:space-between;align-items:baseline;gap:2mm}
-.it .n{font:500 calc(11.5pt*var(--fs))/1.15 Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--laranja2)}
+.it .n{font:500 calc(11.5pt*var(--fs)*var(--fn,1))/1.15 Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--laranja2)}
 .selo{display:inline-block;vertical-align:.15em;margin-left:1.4mm;font:700 calc(5.4pt*var(--fs))/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--fundo);background:var(--laranja);padding:calc(.55mm*var(--fs)) calc(1.1mm*var(--fs));border-radius:calc(.6mm*var(--fs));white-space:nowrap}
 .selo.chef,.selo.vegetariano{background:transparent;color:var(--laranja2);border:.2mm solid var(--laranja)}
 .selo.picante{background:#B83A2E;color:#fff}
 .it .p{display:flex;gap:2.6mm;flex:none;text-align:right}
-.it .pv{font:700 calc(12.5pt*var(--fs))/1 "Playfair Display",serif;color:var(--creme);white-space:nowrap}
+.it .pv{font:700 calc(12.5pt*var(--fs)*var(--fp,1))/1 "Playfair Display",serif;color:var(--creme);white-space:nowrap}
 .it .pv small{font:500 calc(6.5pt*var(--fs)) Inter;color:var(--laranja);margin-right:.5mm}
 .it .pv em{display:block;font:500 calc(5.5pt*var(--fs)) Inter;color:var(--cremeSuave);font-style:normal;letter-spacing:.08em;text-transform:uppercase;margin-top:.6mm}
 .it .pv.vazio{color:#e05a4f}
@@ -297,6 +297,7 @@ textarea.t{resize:vertical;min-height:38px}
       <div class="barra-prev">
         <label class="chk"><input type="checkbox" id="autoAjuste"> Ajustar texto para caber em frente e verso</label>
         <span>Texto</span><input type="range" id="escalaTexto" min="40" max="130" step="1"><b id="escalaVal"></b>
+        <span title="Deixa os nomes dos lanches e os preços maiores que o resto do texto">Nomes</span><input type="range" id="escalaNome" min="80" max="170" step="5"><b id="nomeVal"></b>
         <span>Formato</span>
         <select id="layout" class="t"><option value="duas">2 colunas por página</option><option value="folder">Folder 3 dobras</option></select>
         <select id="formato" class="t"><option value="a4">A4</option><option value="a3">A3</option></select>
@@ -3019,6 +3020,7 @@ function renderArte(){
       return c1.concat(c2);
     }):S.secoes.flatMap(blocosDaSecao);
   const montar=duas?montarDuas:montarFolder;
+  const fn=nomesPct()/100; folhasEl.style.setProperty("--fn",fn); folhasEl.style.setProperty("--fp",1+(fn-1)*.7);
   let pct=S.estilo.escala||100;
   if(S.estilo.auto!==false){
     let lo=40, hi=115, melhor=null;
@@ -3028,7 +3030,7 @@ function renderArte(){
   const extras=montar(blocos,pct/100*F.k,S.estilo.auto!==false?espac(pct):1);
   ultimoPct=pct;
   escEl.value=pct; escVal.textContent=pct+"%"; escEl.disabled=S.estilo.auto!==false;
-  const ptDesc=Math.round(7.4*pct/100*F.k*10)/10, ptNome=Math.round(11.5*pct/100*F.k*10)/10;
+  const ptDesc=Math.round(7.4*pct/100*F.k*10)/10, ptNome=Math.round(11.5*pct/100*F.k*fn*10)/10;
   let msg="";
   if(extras) msg=`<div class="aviso ruim"><b>O conteúdo não cabe em frente e verso.</b> ${S.estilo.auto!==false?"Mesmo com o texto no menor tamanho, sobrou conteúdo.":"Diminua o tamanho do texto ou ligue o ajuste automático."} As folhas marcadas em vermelho <b>não saem na impressão</b>. Oculte itens (👁) ou encurte descrições.</div>`;
   else if(ptDesc<6) msg=`<div class="aviso">Tudo coube, mas as descrições ficaram com <b>${ptDesc.toFixed(1).replace(".",",")} pt</b> e os nomes com ${ptNome.toFixed(1).replace(".",",")} pt. O mínimo recomendado para leitura é 6 pt.${S.estilo.formato==="a4"?" <b>Sugestão:</b> use o formato A3, ou encurte as descrições mais longas.":" Encurte as descrições mais longas ou oculte itens pouco pedidos."}</div>`;
@@ -3132,13 +3134,18 @@ zoomEl.onchange=()=>{try{localStorage.setItem(CHAVE+"_zoom",zoomEl.value)}catch(
 function sincronizarControles(){
   fmtEl.value=S.estilo.formato||"a3"; layEl.value=S.estilo.layout||"duas"; autoEl.checked=S.estilo.auto!==false; grafEl.checked=!!S.estilo.grafica;
   escEl.value=S.estilo.escala; escVal.textContent=S.estilo.escala+"%";
+  nomEl.value=nomesPct(); nomVal.textContent=nomesPct()+"%";
   document.getElementById("socFormato").value=S.estilo.socFormato||"post";
 }
-fmtEl.onchange=()=>{S.estilo.formato=fmtEl.value; mudou();};
+fmtEl.onchange=()=>{S.estilo.formato=fmtEl.value; nomEl.value=nomesPct(); nomVal.textContent=nomesPct()+"%"; mudou();};
 layEl.onchange=()=>{S.estilo.layout=layEl.value; renderEditor(); mudou();};
 autoEl.onchange=()=>{S.estilo.auto=autoEl.checked; mudou();};
 grafEl.onchange=()=>{S.estilo.grafica=grafEl.checked; mudou();};
 escEl.oninput=()=>{S.estilo.escala=+escEl.value; escVal.textContent=escEl.value+"%"; mudou();};
+const nomEl=document.getElementById("escalaNome"), nomVal=document.getElementById("nomeVal");
+const NOMES_PADRAO={a3:140,a4:100};
+function nomesPct(){ const f=S.estilo.formato||"a3"; const n=S.estilo.nomes||{}; return n[f]??NOMES_PADRAO[f]??100; }
+nomEl.oninput=()=>{ const f=S.estilo.formato||"a3"; S.estilo.nomes=Object.assign({},S.estilo.nomes,{[f]:+nomEl.value}); nomVal.textContent=nomEl.value+"%"; mudou(); };
 
 /* ---------- Instagram e TV ---------- */
 const SOC={post:{w:1080,h:1350,nome:"post"},stories:{w:1080,h:1920,nome:"stories"},tv:{w:1920,h:1080,nome:"tv"}};
