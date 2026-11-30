@@ -835,8 +835,15 @@ function renderImpressos(){
       <div style="display:flex;gap:14px;align-items:center;margin-top:8px"><div id="qrGeralPrev" style="width:110px;height:110px;background:#F1E4D3;padding:6px;border-radius:8px"></div>
       <div style="flex:1"><input class="t" readonly value="${base}" onclick="this.select()"><button class="btn" id="qBaixar" style="margin-top:8px">⬇️ Baixar imagem do QR</button></div></div>
     </div>
+    <div class="promo"><b>📄 QR Code do cardápio em PDF</b>
+      <p class="dica">Abre só o cardápio impresso (o mesmo da gráfica), sempre com os preços atuais do painel. O cliente vê no celular, aproxima com os dedos e pode salvar em PDF. Bom para mesas, balcão e panfletos.</p>
+      <div style="display:flex;gap:14px;align-items:center;margin-top:8px"><div id="qrPdfPrev" style="width:110px;height:110px;background:#F1E4D3;padding:6px;border-radius:8px;flex:none"></div>
+      <div style="flex:1;min-width:0"><input class="t" readonly id="qPdfLink" value="${base}impresso.html?ver=1" onclick="this.select()">
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" data-copiar="qPdfLink">📋 Copiar link</button><button class="btn" id="qPdfBaixar">⬇️ Baixar QR</button><a class="btn" href="${base}impresso.html?ver=1" target="_blank" rel="noopener" style="text-decoration:none">Testar</a></div></div></div>
+    </div>
     ${blocoWhats(base)}`;
   $("qrGeralPrev").innerHTML=qrSvgAdmin(base);
+  $("qrPdfPrev").innerHTML=qrSvgAdmin(base+"impresso.html?ver=1");
   if($("qrZapPrev")) $("qrZapPrev").innerHTML=qrSvgAdmin(linkZap());
 }
 function qrSvgAdmin(texto){
@@ -931,6 +938,7 @@ function baixarQrSvg(svg,nome){
 }
 $("abaImpressos").addEventListener("click",e=>{
   const c=e.target.closest("[data-copiar]"); if(c) return copiarTexto($(c.dataset.copiar),c);
+  if(e.target.id==="qPdfBaixar") return baixarQrSvg($("qrPdfPrev").querySelector("svg"),"qrcode-cardapio-pdf-senorx.png");
   if(e.target.id==="zBaixar") return baixarQrSvg($("qrZapPrev").querySelector("svg"),"qrcode-whatsapp-senorx.png");
   if(e.target.id==="zPadrao"){ try{ localStorage.removeItem(K_ZAP); }catch(_){} renderImpressos(); status("Textos voltaram ao padrão"); }
 });

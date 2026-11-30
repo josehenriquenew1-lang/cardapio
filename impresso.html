@@ -282,6 +282,22 @@ textarea.t{resize:vertical;min-height:38px}
 .org-sec button{border:1px solid var(--ui-borda);background:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:12px;padding:0;flex:none}
 .org-sec button:disabled{opacity:.3;cursor:default}
 .org-dica{font-size:12px;color:var(--ui-sub);margin:8px 0 0;line-height:1.45}
+/* modo visualização para o cliente (?ver) */
+#verArea{display:none}
+body.ver{background:#1B1512}
+body.ver .topo{display:none}
+body.ver .app{position:absolute;left:-200000px;top:0;width:1400px;height:auto}
+body.ver #verArea{display:block}
+.ver-topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1B1512;border-bottom:1px solid rgba(207,113,50,.5);color:#F1E4D3}
+.ver-topo svg{height:34px;color:#CF7132;flex:none}
+.ver-topo b{font:800 18px "Playfair Display",Georgia,serif;flex:1}
+.ver-topo a,.ver-topo button{font:600 13px Inter,sans-serif;border-radius:20px;padding:8px 12px;text-decoration:none;cursor:pointer;border:1px solid #CF7132;white-space:nowrap}
+.ver-topo a{background:#CF7132;color:#fff}.ver-topo button{background:transparent;color:#F1E4D3}
+.ver-pags{padding:8px 0 30px}
+.ver-meia{overflow:hidden;margin:0 auto 8px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.ver-meia>.folha{position:relative}
+.ver-dica{color:#B8A896;font:400 12px Inter,sans-serif;text-align:center;padding:6px 12px 0}
+@media print{ body.ver #verArea{display:none!important} body.ver .app{position:static!important;left:0!important;width:auto!important} }
 .editor{display:none!important}
 #modoDigital{display:none!important}
 </style>
@@ -302,6 +318,7 @@ textarea.t{resize:vertical;min-height:38px}
   <button class="btn pri" id="bImprimir" title="Imprimir ou salvar como PDF">🖨️ Imprimir / PDF</button>
   <input type="file" id="arq" accept=".json,application/json" hidden>
 </header>
+<div id="verArea"></div>
 <div class="app">
   <aside class="editor">
     <div class="ferramentas">
@@ -3067,7 +3084,7 @@ function renderArte(){
   else if(ptDesc<6) msg=`<div class="aviso">Tudo coube, mas as descrições ficaram com <b>${ptDesc.toFixed(1).replace(".",",")} pt</b> e os nomes com ${ptNome.toFixed(1).replace(".",",")} pt. O mínimo recomendado para leitura é 6 pt.${S.estilo.formato==="a4"?" <b>Sugestão:</b> use o formato A3, ou encurte as descrições mais longas.":" Encurte as descrições mais longas ou oculte itens pouco pedidos."}</div>`;
   else msg=`<div class="aviso ok">Tudo cabe em frente e verso no ${F.nome}. Descrições com ${ptDesc.toFixed(1).replace(".",",")} pt e nomes com ${ptNome.toFixed(1).replace(".",",")} pt, boa leitura.${graf?" PDF para gráfica: folha "+(F.w+2*M)+"×"+(F.h+2*M)+" mm com 3 mm de sangria e marcas de corte e dobra.":""}</div>`;
   document.getElementById("avisoPrev").innerHTML=`<div style="max-width:1180px;margin:0 auto">${msg}</div>`;
-  aplicarZoom(); medirColunas(); renderOrg();
+  aplicarZoom(); medirColunas(); renderOrg(); montarVer();
 }
 
 function montarFolder(blocos,fs,sp=1){
@@ -3360,6 +3377,28 @@ function salvarOrganizacao(){
     renderOrg();
   },700);
 }
+
+/* ---------- modo visualização (QR do cardápio em PDF) ---------- */
+const MODO_VER=new URLSearchParams(location.search).has("ver");
+if(MODO_VER){ document.body.classList.add("ver"); document.title="Cardápio · Señor X"; }
+function montarVer(){
+  if(!MODO_VER) return;
+  const F=FORMATOS[S.estilo.formato]||FORMATOS.a3, meiaMm=F.w/2;
+  const folhas=[...folhasEl.querySelectorAll(".wrap:not(.sobra) .folha")].slice(0,2);
+  const pxMm=96/25.4, larg=Math.min(window.innerWidth,900);
+  const z=(larg)/(meiaMm*pxMm);
+  const v=document.getElementById("verArea");
+  v.innerHTML=`<div class="ver-topo">${svgLogo("")}<b>Cardápio</b><a href="./">🛵 Pedir online</a><button type="button" id="verPdf">⬇️ PDF</button></div>
+    <p class="ver-dica">Use dois dedos para aproximar.</p><div class="ver-pags" id="verPags"></div>`;
+  const pags=v.querySelector("#verPags"); pags.style.cssText=folhasEl.style.cssText;
+  folhas.forEach(f=>[0,1].forEach(lado=>{
+    const m=document.createElement("div"); m.className="ver-meia";
+    m.style.cssText=`width:${meiaMm}mm;height:${F.h}mm;zoom:${z}`;
+    const c=f.cloneNode(true); c.style.left=(lado?-meiaMm:0)+"mm"; m.appendChild(c); pags.appendChild(m);
+  }));
+  v.querySelector("#verPdf").onclick=()=>window.print();
+}
+let tVer=null; window.addEventListener("resize",()=>{ if(MODO_VER){ clearTimeout(tVer); tVer=setTimeout(montarVer,250); } });
 
 async function buscarDoPainel(){
   const h={apikey:SUPABASE_KEY,Accept:"application/json"};
