@@ -281,6 +281,9 @@ textarea.t{resize:vertical;min-height:38px}
 .org-sec span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .org-sec button{border:1px solid var(--ui-borda);background:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:12px;padding:0;flex:none}
 .org-sec button:disabled{opacity:.3;cursor:default}
+.org-esp{display:flex;align-items:center;gap:5px;margin:-3px 0 8px 4px;font-size:11px;color:var(--ui-sub)}
+.org-esp span{flex:1}.org-esp b{font-size:11px;color:#3c342e;min-width:36px;text-align:center}
+.org-esp button{border:1px solid var(--ui-borda);background:#fff;border-radius:6px;width:24px;height:22px;cursor:pointer;font-size:13px;line-height:1;padding:0}.org-esp button:disabled{opacity:.3;cursor:default}
 .org-dica{font-size:12px;color:var(--ui-sub);margin:8px 0 0;line-height:1.45}
 /* modo visualização para o cliente (?ver) */
 #verArea{display:none}
@@ -3004,10 +3007,11 @@ function larguraNomes(vis){ // largura do maior nome, em "em" da fonte do nome (
 function blocosDaSecao(sec){
   const blocos=[];
   const vis=visiveis(sec);
-  if(sec.tipo==="quadro"){ if(vis.length) blocos.push({tipo:"quadro",html:htmlQuadro(sec)}); return blocos; }
+  const esp=+sec.espaco>0?`<div class="esp-sec" style="height:${+sec.espaco}mm"></div>`:"";
+  if(sec.tipo==="quadro"){ if(vis.length) blocos.push({tipo:"quadro",html:esp+htmlQuadro(sec)}); return blocos; }
   if(sec.tipo!=="listas" && !vis.length) return blocos;
   const cab=(cont)=>`<div class="sec-cab${cont?" cont-sec":""}">${cont?"":svgIcone(sec.icone)}<h2>${esc(sec.titulo)}${sec.subtitulo?`<small>${esc(sec.subtitulo)}</small>`:""}${cont?` <small>(cont.)</small>`:""}</h2>${cont?"":ORN}</div>`;
-  blocos.push({tipo:"cab",html:cab(false),cabCont:cab(true),novo:sec.novoPainel});
+  blocos.push({tipo:"cab",html:esp+cab(false),cabCont:cab(true),novo:sec.novoPainel});
   if(sec.tipo==="listas"){ blocos.push({tipo:"it",html:htmlListas(sec)}); return blocos; }
   const nw=larguraNomes(vis);
   vis.forEach((i,k)=>blocos.push({tipo:"it",html:htmlIt(i,k===vis.length-1).replace('<div class="it','<div style="--nwem:'+nw+'" class="it')}));
@@ -3340,8 +3344,9 @@ function renderOrg(){
       ${f!=null?`<div class="org-barra${f>=97?" cheia":""}" title="${f}% cheia"><i style="width:${Math.min(100,f)}%"></i></div>`:""}
       ${g.map((s,k)=>`<div class="org-sec"><span title="${esc(s.titulo)}">${esc(s.titulo)}</span>
         <button data-o="cima" data-id="${s.id}" ${k===0?"disabled":""} title="Subir">▲</button><button data-o="baixo" data-id="${s.id}" ${k===g.length-1?"disabled":""} title="Descer">▼</button>
-        <button data-o="esq" data-id="${s.id}" ${ci===0?"disabled":""} title="Coluna anterior">◀</button><button data-o="dir" data-id="${s.id}" ${ci===3?"disabled":""} title="Próxima coluna">▶</button></div>`).join("")||`<p class="org-dica">Vazia</p>`}</div>`; }).join("")}</div>
-    <p class="org-dica">◀ ▶ passam a seção para a coluna ao lado (a coluna 2 da página 1 continua na coluna 1 da página 2). ▲ ▼ mudam a ordem. A barrinha mostra quanto cada coluna está cheia: deixe as colunas parecidas para o texto ficar maior. A ordem também vale para o cardápio online.</p>`;
+        <button data-o="esq" data-id="${s.id}" ${ci===0?"disabled":""} title="Coluna anterior">◀</button><button data-o="dir" data-id="${s.id}" ${ci===3?"disabled":""} title="Próxima coluna">▶</button></div>
+        <div class="org-esp"><span>Espaço acima</span><button data-o="menos" data-id="${s.id}" ${!(+s.espaco>0)?"disabled":""} title="Menos espaço">−</button><b>${+s.espaco||0} mm</b><button data-o="mais" data-id="${s.id}" ${+s.espaco>=40?"disabled":""} title="Mais espaço">+</button></div>`).join("")||`<p class="org-dica">Vazia</p>`}</div>`; }).join("")}</div>
+    <p class="org-dica">◀ ▶ passam a seção para a coluna ao lado (a coluna 2 da página 1 continua na coluna 1 da página 2). ▲ ▼ mudam a ordem. <b>−  +</b> colocam espaço acima da seção. A barrinha mostra quanto cada coluna está cheia: deixe as colunas parecidas para o texto ficar maior. A ordem também vale para o cardápio online.</p>`;
 }
 orgEl.addEventListener("click",e=>{
   const b=e.target.closest("button[data-o]"); if(!b) return;
@@ -3349,6 +3354,7 @@ orgEl.addEventListener("click",e=>{
   const ci=colDe(s), o=b.dataset.o;
   const mesma=S.secoes.filter(x=>colDe(x)===ci), k=mesma.indexOf(s);
   let lista=COLS.map((_,c)=>S.secoes.filter(x=>colDe(x)===c));
+  if(o==="menos"||o==="mais"){ s.espaco=Math.max(0,Math.min(40,(+s.espaco||0)+(o==="mais"?3:-3))); mudou(); salvarOrganizacao(); return; }
   if(o==="cima"&&k>0){ [lista[ci][k-1],lista[ci][k]]=[lista[ci][k],lista[ci][k-1]]; }
   if(o==="baixo"&&k<mesma.length-1){ [lista[ci][k+1],lista[ci][k]]=[lista[ci][k],lista[ci][k+1]]; }
   if(o==="esq"&&ci>0){ lista[ci].splice(k,1); lista[ci-1].push(s); [s.pagina,s.coluna]=COLS[ci-1]; }
@@ -3370,8 +3376,8 @@ function salvarOrganizacao(){
     orgStatus={t:"Salvando…",c:""}; renderOrg();
     try{
       const h={apikey:SUPABASE_KEY,Authorization:"Bearer "+ss.access_token,"Content-Type":"application/json",Prefer:"return=minimal"};
-      const rs=await Promise.all(S.secoes.map((s,i)=>fetch(`${SUPABASE_URL}/rest/v1/secoes?id=eq.${encodeURIComponent(s.id)}`,{method:"PATCH",headers:h,body:JSON.stringify({pagina:s.pagina,coluna:s.coluna,ordem:i})})));
-      if(rs.some(r=>!r.ok)) throw new Error("HTTP "+rs.find(r=>!r.ok).status);
+      const rs=await Promise.all(S.secoes.map((s,i)=>fetch(`${SUPABASE_URL}/rest/v1/secoes?id=eq.${encodeURIComponent(s.id)}`,{method:"PATCH",headers:h,body:JSON.stringify(Object.assign({pagina:s.pagina,coluna:s.coluna,ordem:i},s.espaco!==undefined?{espaco:s.espaco}:{}))})));
+      if(rs.some(r=>!r.ok)){ const r=rs.find(r=>!r.ok); const tx=await r.text(); throw new Error(/espaco/.test(tx)?"falta rodar o SQL do espaço no Supabase":"HTTP "+r.status); }
       orgStatus={t:"✓ Salvo no painel",c:"ok"};
     }catch(e){ orgStatus={t:"⚠️ Não salvou ("+e.message+"). Entre no Painel e tente de novo",c:"ruim"}; }
     renderOrg();
@@ -3408,7 +3414,7 @@ async function buscarDoPainel(){
   return {
     restaurante:{nome:r.nome||"Señor X",slogan:r.slogan||"Hamburgueria",telefone:r.telefone||"",instagram:r.instagram||"",endereco:r.endereco||"",horario:r.horario||"",
       qrLink:r.qr_link||"",qrTexto:r.qr_texto||"",destaqueRotulo:r.destaque_rotulo||"",destaqueTitulo:r.destaque_titulo||"",destaqueTexto:r.destaque_texto||""},
-    secoes:secs.map(s=>({id:s.id,titulo:s.titulo,subtitulo:s.subtitulo||"",icone:s.icone||"nenhum",tipo:s.tipo||"itens",novoPainel:!!s.novo_painel,pagina:s.pagina,coluna:s.coluna,
+    secoes:secs.map(s=>({id:s.id,espaco:s.espaco==null?undefined:+s.espaco,titulo:s.titulo,subtitulo:s.subtitulo||"",icone:s.icone||"nenhum",tipo:s.tipo||"itens",novoPainel:!!s.novo_painel,pagina:s.pagina,coluna:s.coluna,
       preco:s.preco==null?null:+s.preco,nota:s.nota||"",listas:s.listas||[],
       itens:(s.itens||[]).map(i=>({id:i.id,nome:i.nome,desc:i.descricao||"",obs:i.obs||"",selo:i.selo||"",oculto:!!i.oculto,precos:(i.precos||[]).map(p=>({valor:p.valor==null||p.valor===""?null:+p.valor,rotulo:p.rotulo||""}))}))})),
     estilo:lerEstilo()

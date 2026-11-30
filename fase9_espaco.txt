@@ -1,0 +1,7 @@
+-- =========================================================
+-- Señor X · Espaço entre seções no cardápio impresso
+-- Cole tudo no SQL Editor do Supabase e clique em RUN.
+-- =========================================================
+alter table public.secoes add column if not exists espaco int not null default 0;
+
+select 'espaço entre seções' as o_que, 'instalado' as resultado;
